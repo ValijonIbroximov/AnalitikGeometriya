@@ -4309,7 +4309,23 @@
 
       .main-content {
         margin-left: 0;
-        padding: 20px 16px;
+        padding: 72px 16px 20px;
+      }
+
+      .mobile-topbar {
+        display: flex;
+      }
+
+      .sidebar {
+        z-index: 160;
+      }
+
+      .sidebar-backdrop.show {
+        display: block;
+      }
+
+      .menu-toggle {
+        display: flex !important;
       }
 
       .grade7-layout {
@@ -4373,17 +4389,47 @@
         max-width: 100%;
       }
 
-      .menu-toggle {
-        display: flex !important;
-      }
+    }
+
+    .mobile-topbar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      padding: 0 12px 0 10px;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-sidebar);
+      border-bottom: 2px solid var(--border);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.12);
+      z-index: 150;
+    }
+
+    .mobile-topbar-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 110;
     }
 
     .menu-toggle {
       display: none;
-      position: fixed;
-      top: 16px;
-      left: 16px;
-      z-index: 200;
+      position: static;
+      flex-shrink: 0;
       width: 44px;
       height: 44px;
       border: none;
@@ -4403,8 +4449,12 @@
   <!-- Confetti effekti uchun alohida canvas -->
   <canvas id="confettiCanvas"></canvas>
 
-  <!-- Mobil menyu tugmasi -->
-  <button class="menu-toggle" id="menuToggle" aria-label="Menyuni ochish">☰</button>
+  <!-- Mobil yuqori panel (menyu tugmasi kontent ustiga chiqmaydi) -->
+  <header class="mobile-topbar" id="mobileTopbar">
+    <button class="menu-toggle" id="menuToggle" aria-label="Menyuni ochish">☰</button>
+    <span class="mobile-topbar-title" id="mobileTopbarTitle">Analitik Geometriya</span>
+  </header>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
   <div class="app-container">
 
@@ -9234,6 +9284,8 @@
       }
 
       sidebar.classList.remove('open');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (backdrop) backdrop.classList.remove('show');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -9241,6 +9293,13 @@
       const navButtons = document.querySelectorAll('.nav-btn');
       const menuToggle = document.getElementById('menuToggle');
       const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      const mobileTitle = document.getElementById('mobileTopbarTitle');
+
+      function closeSidebar() {
+        sidebar.classList.remove('open');
+        if (backdrop) backdrop.classList.remove('show');
+      }
 
       navButtons.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -9249,8 +9308,23 @@
       });
 
       menuToggle.addEventListener('click', () => {
+        const opening = !sidebar.classList.contains('open');
         sidebar.classList.toggle('open');
+        if (backdrop) backdrop.classList.toggle('show', opening);
       });
+
+      if (backdrop) {
+        backdrop.addEventListener('click', closeSidebar);
+      }
+
+      if (mobileTitle) {
+        navButtons.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const label = btn.textContent.trim();
+            if (label) mobileTitle.textContent = label;
+          });
+        });
+      }
     }
 
     /* ============================================================
